@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>VIRAL LINK ZONE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+
+<style>
+:root {
+    --bg-main: #f8f9ff; 
+    --primary: #7c3aed; 
+    --primary-gradient: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --shadow: 0 10px 25px rgba(124, 58, 237, 0.1);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+body {
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Poppins', sans-serif;
+    padding-bottom: 100px;
+}
+
+.app { max-width: 500px; margin: 0 auto; padding: 15px; }
+
+/* Filter Buttons Fix */
+.filter-scroll { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding: 5px; scrollbar-width: none; -ms-overflow-style: none; }
+.filter-scroll::-webkit-scrollbar { display: none; }
+.filter-btn {
+    padding: 10px 25px; border-radius: 50px; border: none; background: white;
+    color: #666; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    white-space: nowrap; transition: 0.3s;
+}
+.filter-btn.active { background: var(--primary-gradient); color: white; }
+
+/* Video Card */
+.card {
+    background: var(--bg-card); border-radius: 30px; overflow: hidden; 
+    margin-bottom: 25px; box-shadow: var(--shadow); border: 1px solid #f0f0f0;
+}
+.media { position: relative; padding-bottom: 56.25%; background: #eee; }
+.media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.heart-btn {
+    position: absolute; top: 15px; right: 15px; width: 40px; height: 40px;
+    background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: #ff4757; font-size: 18px; border: none; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.view-badge {
+    position: absolute; bottom: 15px; left: 15px; background: rgba(0,0,0,0.6);
+    color: white; padding: 5px 12px; border-radius: 50px; font-size: 11px;
+}
+
+.meta { padding: 20px; }
+.meta h3 { font-family: 'Hind Siliguri'; font-size: 18px; margin-bottom: 15px; line-height: 1.5; }
+
+.btn-group { display: flex; gap: 12px; align-items: center; }
+.download-btn {
+    flex: 1; padding: 15px; border-radius: 18px; border: none;
+    background: #00b894; color: white; font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+}
+.download-btn.locked { background: var(--primary-gradient); }
+
+.share-btn {
+    width: 55px; height: 55px; border-radius: 18px; border: none;
+    background: #f1f2f6; color: #57606f; font-size: 18px; cursor: pointer;
+}
+
+/* Nav */
+.bottom-nav {
+    position: fixed; bottom: 15px; left: 15px; right: 15px;
+    background: white; border-radius: 25px; display: flex; justify-content: space-around;
+    padding: 12px; box-shadow: 0 -5px 25px rgba(0,0,0,0.05); z-index: 1000;
+}
+.nav-item { border: none; background: none; color: #a4b0be; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; transition: 0.3s; }
+.nav-item.active { color: var(--primary); }
+.nav-item span { font-size: 11px; font-weight: 600; font-family: 'Hind Siliguri'; }
+
+/* Overlay */
+.loading-overlay {
+    position: fixed; inset: 0; background: rgba(255,255,255,0.9);
+    display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 2000;
+}
+.loader { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+.toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #2f3542; color: white; padding: 10px 25px; border-radius: 50px; display: none; z-index: 3000; }
+
+.section { display: none; }
+.section.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="app">
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loader"></div>
+        <p style="margin-top:10px; font-weight:700;">লোড হচ্ছে...</p>
+    </div>
+
+    <div id="homeSec" class="section active">
+        <div id="filterContainer" class="filter-scroll">
+            <button class="filter-btn active" onclick="filterVideos('সবগুলো', this)">সবগুলো</button>
+            </div>
+        <div id="videoCards" class="cards"></div>
+    </div>
+
+    <div id="likedSec" class="section"><h2 style="text-align:center; padding:50px; font-family:'Hind Siliguri';">আপনার পছন্দের ভিডিও নেই।</h2></div>
+    <div id="profileSec" class="section"><div style="text-align:center; padding:40px;"><i class="fas fa-user-circle fa-5x" style="color:var(--primary);"></i><h2>আমার প্রোফাইল</h2></div></div>
+    <div id="guideSec" class="section"><h2 style="text-align:center; padding:50px; font-family:'Hind Siliguri';">কিভাবে ভিডিও আনলক করবেন?</h2></div>
+    <div id="linkSec" class="section"><h2 style="text-align:center; padding:50px; font-family:'Hind Siliguri';">গুরুত্বপূর্ণ লিঙ্কসমূহ</h2></div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchSection('homeSec', this)"><i class="fas fa-home"></i><span>হোম</span></button>
+        <button class="nav-item" onclick="switchSection('likedSec', this)"><i class="fas fa-heart"></i><span>পছন্দ</span></button>
+        <button class="nav-item" onclick="switchSection('profileSec', this)"><i class="fas fa-user"></i><span>প্রোফাইল</span></button>
+        <button class="nav-item" onclick="switchSection('guideSec', this)"><i class="fas fa-play-circle"></i><span>গাইড</span></button>
+        <button class="nav-item" onclick="switchSection('linkSec', this)"><i class="fas fa-link"></i><span>লিংক</span></button>
+    </div>
+
+    <div id="toast" class="toast">লিংক কপি হয়েছে!</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAK8b6-ikNcXdGvJ1kzwDUuT5q-yuE0ALg",
+    authDomain: "viral-link-zone.firebaseapp.com",
+    databaseURL: "https://viral-link-zone-default-rtdb.firebaseio.com",
+    projectId: "viral-link-zone",
+    storageBucket: "viral-link-zone.firebasestorage.app",
+    messagingSenderId: "112830965198",
+    appId: "1:112830965198:web:9f3b7eb3dcec706d51f79f"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+let allVideos = [], currentFilter = 'সবগুলো', adsgramIds = [];
+
+// sessionStorage: সেশন শেষ হলে সব লক হবে
+function getProgress(id) { return parseInt(sessionStorage.getItem('v_' + id) || 0); }
+function setProgress(id, val) { sessionStorage.setItem('v_' + id, val); }
+
+// সেকশন পরিবর্তন
+window.switchSection = (sectionId, btn) => {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function init() {
+    // ক্যাটাগরি লোড করা (Admin Panel থেকে)
+    onValue(ref(db, 'filters'), s => {
+        const filterDiv = document.getElementById('filterContainer');
+        filterDiv.innerHTML = '<button class="filter-btn active" onclick="filterVideos(\'সবগুলো\', this)">সবগুলো</button>';
+        if(s.val()){
+            Object.values(s.val()).forEach(cat => {
+                filterDiv.innerHTML += `<button class="filter-btn" onclick="filterVideos('${cat.name}', this)">${cat.name}</button>`;
+            });
+        }
+    });
+
+    // ভিডিও লোড করা
+    onValue(ref(db, 'videos'), s => { 
+        allVideos = []; 
+        if(s.val()) Object.entries(s.val()).forEach(([k,v]) => allVideos.push({id:k, ...v})); 
+        renderVideos(); 
+    });
+
+    // অ্যাড আইডি লোড করা
+    onValue(ref(db, 'ads_config/interstitial_ids'), s => { 
+        adsgramIds = []; 
+        if(s.val()) Object.values(s.val()).forEach(id => adsgramIds.push(id)); 
+    });
+}
+
+// ফিল্টারিং ফাংশন
+window.filterVideos = (category, btn) => {
+    currentFilter = category;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderVideos();
+}
+
+function renderVideos() {
+    const div = document.getElementById('videoCards');
+    div.innerHTML = '';
+    
+    // ফিল্টার অনুযায়ী ভিডিও আলাদা করা
+    const filtered = currentFilter === 'সবগুলো' ? allVideos : allVideos.filter(v => v.category === currentFilter);
+
+    filtered.forEach(v => {
+        const prog = getProgress(v.id);
+        const req = v.ad_watches_required || 3;
+        const isUnlocked = prog >= req;
+        
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <div class="media">
+                <img src="${v.image_url}" onerror="this.src='https://via.placeholder.com/600x340';">
+                <button class="heart-btn"><i class="far fa-heart"></i></button>
+                <div class="view-badge"><i class="fas fa-eye"></i> ${v.view_count || 0}</div>
+            </div>
+            <div class="meta">
+                <h3 style="font-family:'Hind Siliguri'">${v.name}</h3>
+                <div class="btn-group">
+                    <button class="download-btn ${isUnlocked?'':'locked'}" onclick="handleWatch('${v.id}', '${v.download_link}', ${req})">
+                        ${isUnlocked ? '<i class="fas fa-check-circle"></i> DOWNLOAD' : `<i class="fas fa-lock"></i> UNLOCK (${prog}/${req})`}
+                    </button>
+                    <button class="share-btn" onclick="copyShare('${v.id}')"><i class="fas fa-share-alt"></i></button>
+                </div>
+            </div>`;
+        div.appendChild(card);
+    });
+}
+
+window.handleWatch = (id, link, req) => {
+    if (getProgress(id) >= req) {
+        window.open(link, '_blank');
+        return;
+    }
+    alert("অ্যাডটি সম্পূর্ণ দেখুন। মনে রাখবেন, অ্যাড ফুল না দেখলে ভিডিও দেখতে পারবেন না!");
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    
+    if (window.Adsgram && adsgramIds.length > 0) {
+        window.Adsgram.init({ blockId: adsgramIds[0] }).show().then(() => {
+            let count = getProgress(id) + 1;
+            setProgress(id, count);
+            renderVideos();
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }).catch(() => {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            alert("আপনি অ্যাডটি সম্পূর্ণ দেখেননি!");
+        });
+    } else {
+        document.getElementById('loadingOverlay').style.display = 'none';
+        alert("অ্যাড লোড হচ্ছে না!");
+    }
+}
+
+window.copyShare = (id) => {
+    const link = `https://t.me/Viral_Link_Zone_Bot?startapp=${id}`;
+    const t = document.createElement("input"); t.value = link; document.body.appendChild(t);
+    t.select(); document.execCommand("copy"); document.body.removeChild(t);
+    showToast("লিংক কপি হয়েছে!");
+}
+
+function showToast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2000); }
+
+init();
+</script>
+</body>
+</html>
